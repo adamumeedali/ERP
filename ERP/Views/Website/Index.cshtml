@@ -1,0 +1,71 @@
+﻿@model List<ERP.Models.Website>
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var successmessage = TempData["SuccessMessage"]?.ToString();
+    var errormessage = TempData["ErrorMessage"]?.ToString();
+}
+
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col">
+            <div class="page-description">
+                <h1>WebSite</h1>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col">
+            <div class="card">
+                <div class="card-body">
+
+                    <table id="datatable1" class="display" style="width:100%">
+                        <thead>
+                            <tr>
+                                @* <th>Website ID</th>*@
+                                <th>Website Name</th>
+                                <th>Website URL</th> 
+                                <th>Load Image From</th>
+                                <th>Use CDN</th>
+                                @if (User.HasClaim("CanEdit", "True"))
+                                {
+                                    <th>Action</th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var website in Model)
+                            {
+                                <tr>
+                                    <td>@website.WebsiteName</td>
+                                    <td><a href="@website.WebsiteURL" target="_blank">@website.WebsiteURL</a></td>
+                                    <td>@website.LoadImageFrom_URL</td>
+                                    <td>@website.UseCDN</td>
+                                    @if (User.HasClaim("CanEdit","True"))
+                                    {
+                                        <td>
+                                            <a asp-action="Edit" asp-route-id="@website.WebsiteID" title="Edit" data-bs-toggle="tooltip" data-bs-placement="top">
+                                                <i class="material-icons-two-tone">
+                                                    edit
+                                                </i>
+                                            </a>
+                                        </td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+
+                </div>
+            </div>
+        </div>
+    </div> 
+</div>
+
+<link href="~/assets/plugins/datatables/datatables.min.css" rel="stylesheet">
+@section scripts {
+    <script src="~/assets/plugins/datatables/datatables.min.js"></script>
+    <script src="~/assets/js/pages/datatables.js"></script>
+}
+

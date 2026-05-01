@@ -1,0 +1,56 @@
+﻿@model dynamic
+ 
+@{
+    List<string> excludedNames = new List<string> { "provider", "indiancasino", "qtech", "campaignreport", "userdetail", "jetfair", "jetfairmarket", "resettop", "transferuser", "masterpasswordchange", "paymentlock" };
+}
+
+
+<li>
+    <a href="#" data-index="@Model.sename">
+        <i class="material-icons-two-tone">@Model.icon</i>@Model.modulename
+    </a>
+    <ul class="sub-menu"> 
+      
+        @if (!excludedNames.Contains(Model.sename))
+        {
+            @Html.Partial("_MenuItem", new { url = "/" + Model.sename + "/Add", index = "add", icon = "add", text = "Add" });
+        }
+
+       <li>
+            <a href="/@Model.sename" data-index="@Model.sename">
+                <i class="material-icons-outlined">
+                    view_list
+                </i>List
+            </a>
+        </li>
+
+
+        @if (Model.sename == "games")
+        {
+            <li>
+                <a href="/games/popular" data-index="popular">
+                    <i class="material-icons-outlined">
+                        grade
+                    </i>Popular
+                </a>
+            </li>
+            <li>
+                <a href="/games/favorite" data-index="favorite">
+                    <i class="material-icons-outlined">
+                        favorite
+                    </i>
+                    Trending
+                </a>
+            </li>
+            <li>
+                <a href="/games/newrelease" data-index="newrelease">
+                    <i class="material-icons-outlined">
+                        new_releases
+                    </i>
+                    New Release
+                </a>
+            </li>
+        }
+
+    </ul>
+</li>

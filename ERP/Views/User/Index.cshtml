@@ -1,0 +1,65 @@
+﻿@model List<ERP.Models.User>
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var successmessage = TempData["SuccessMessage"]?.ToString();
+    var errormessage = TempData["ErrorMessage"]?.ToString();
+}
+
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col">
+            <div class="page-description">
+                <h1>User</h1>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col">
+            <div class="card">
+                <div class="card-body">
+
+                    <table id="datatable1" class="display" style="width:100%">
+                        <thead>
+                            <tr> 
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Role Name</th>
+                                <th>Website Name</th> 
+                                <th>IsActive</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var user in Model)
+                            {
+                                <tr> 
+                                    <td>@user.Username</td>
+                                    <td>@user.Email</td>
+                                    <td>@user.Role.RoleName</td>
+                                    <td><a href="@user.Website.WebsiteURL" target="_blank">@user.Website.WebsiteName</a></td>
+                                    <td>@(user.IsActive ? "Yes" : "No")</td>  
+                                    <td>
+                                        <a asp-action="Edit" asp-route-id="@user.UserID" title="Edit" data-bs-toggle="tooltip" data-bs-placement="top">
+                                            <i class="material-icons-two-tone">
+                                                edit
+                                            </i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+
+                </div>
+            </div>
+        </div>
+    </div> 
+</div>
+ 
+<link href="~/assets/plugins/datatables/datatables.min.css" rel="stylesheet">
+@section scripts {
+    <script src="~/assets/plugins/datatables/datatables.min.js"></script>
+    <script src="~/assets/js/pages/datatables.js"></script>
+}

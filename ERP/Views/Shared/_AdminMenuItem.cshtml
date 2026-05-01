@@ -1,0 +1,10 @@
+﻿@model dynamic
+
+@if (User.IsInRole("Admin"))
+{
+    <li>
+        <a href="@Model.url" data-index="@Model.index">
+            <i class="material-icons-outlined">@Model.icon</i>@Model.text
+        </a>
+    </li>
+}

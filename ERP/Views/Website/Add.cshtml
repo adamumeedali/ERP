@@ -1,0 +1,58 @@
+﻿@model ERP.Models.Website
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var successmessage = TempData["SuccessMessage"]?.ToString();
+    var errormessage = TempData["ErrorMessage"]?.ToString();
+
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col">
+            <div class="page-description">
+                <h1>Add Website</h1>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-body">
+                    @using (Html.BeginForm("Add", "website", FormMethod.Post, new { @class = "row g-3" }))
+                    {
+                        <div class="col-md-3">
+                            @Html.LabelFor(m => m.WebsiteName, new { @class = "form-label" })
+                            @Html.EditorFor(m => m.WebsiteName, new { htmlAttributes = new { @class = "form-control" } })
+                            @Html.ValidationMessageFor(m => m.WebsiteName)
+                        </div>
+
+                        <div class="col-md-3">
+                            @Html.LabelFor(m => m.WebsiteURL, new { @class = "form-label" })
+                            @Html.EditorFor(m => m.WebsiteURL, new { htmlAttributes = new { @class = "form-control" } })
+                            @Html.ValidationMessageFor(m => m.WebsiteURL)
+                        </div>
+
+                        <div class="col-md-3">
+                            @Html.LabelFor(m => m.LoadImageFrom_URL, new { @class = "form-label" })
+                            @Html.EditorFor(m => m.LoadImageFrom_URL, new { htmlAttributes = new { @class = "form-control" } })
+                            @Html.ValidationMessageFor(m => m.LoadImageFrom_URL)
+                        </div>
+
+                        <div class="form-check">
+                            @Html.CheckBoxFor(m => m.UseCDN, new { @class = "form-check-input" })
+                            @Html.LabelFor(m => m.UseCDN,   new { @class = "form-check-label" })
+                        </div>
+
+                        <div class="col-md-12">
+                            <button type="submit" class="btn btn-primary">Add</button>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+

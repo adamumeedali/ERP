@@ -1,0 +1,12 @@
+.vs/
+bin/
+obj/
+*.user
+*.suo
+
+# config secrets
+appsettings.Development.json
+appsettings.*.json
+
+# keys
+*.json

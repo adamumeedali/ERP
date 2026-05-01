@@ -1,0 +1,382 @@
+﻿@using System.Web;
+@using System.Globalization;
+
+@model ERP.Models.DashboardReport
+@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var successmessage = TempData["SuccessMessage"]?.ToString();
+    var errormessage = TempData["ErrorMessage"]?.ToString();  
+ 
+    int totalBetsSum = Model.GamesReport.Sum(game => game.TotalBets);
+    int topGamesByUser = Model.GamesReportWinbyUser.Sum(game => game.TotalBets);
+
+    decimal? totalPLUserWise = Model.GetTopGamesUserwise.Sum(game => game.TotalWinLoss);
+    string strtotalPLUserWise = string.Format(new CultureInfo("en-IN"), "{0:C}", totalPLUserWise);  
+
+    decimal? profitableGames = Model.ProfitGamesReport.Sum(game => game.PL);  
+    string strprofitableGames = string.Format(new CultureInfo("en-IN"), "{0:C}", profitableGames);
+
+    var viewDashboardClaimValue = User?.FindFirst("viewdashboard")?.Value;
+    bool isAuthorized = viewDashboardClaimValue != null && viewDashboardClaimValue.ToLower() == "true"; 
+    string formattedAmount = string.Format(new CultureInfo("en-IN"), "{0:C}", ViewBag.totalpl);
+}
+
+<link href="~/assets/plugins/flatpickr/flatpickr.min.css" rel="stylesheet">
+ 
+
+<style>
+    .card-header {
+        padding-right: 15px !important;
+        padding-left: 15px !important;
+    }
+</style>
+
+<script src="~/assets/plugins/apexcharts/apexcharts.js"></script>
+
+<div class="container" style=" background: #fff; border-radius: 10px; padding: 1rem;">
+    <div class="row" style="font-size: 10px;">
+        @if (errormessage != null)
+        {
+            <div class="alert alert-danger alert-style-light" role="alert">
+                @errormessage
+            </div>
+        }
+        <div class="alert alert-danger alert-style-light" role="alert" id="diverror" style="display:none;">
+        </div>
+
+        <div class="col-md-12 mb-2">
+            <div class="d-flex flex-row justify-content-between">
+                <div class="d-flex align-items-center right-content fw-bolder" style="font-size:20px;">
+                    Dashboard
+                </div>
+                @if (isAuthorized)
+                {
+                    <div class="d-flex justify-content-end date-form-header">
+                        <form method="post" asp-controller="Dashboard" asp-action="GameReport" class="d-flex  justify-content-end  gap-2 align-items-center">
+                            <div class="col-md-3">
+                                <input class="form-control flatpickr1" id="txtfrom" name="From" type="text" placeholder="From" required>
+                            </div>
+                            <div class="col-md-3">
+                                <input class="form-control flatpickr1" type="text" id="txtto" name="To" placeholder="To" required>
+                            </div>
+                            <div class="flex-grow-0">
+                                <button type="submit" class="btn btn-primary"><i class="fa fa-search"></i>Search</button>
+                            </div>
+                            <div class="col-md-3" id="divloading" style="display:none;">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                }
+            </div>
+        </div>
+        @if (Model != null && Model.GamesReport.Count > 0 && isAuthorized)
+        {
+            <div class="col-12">
+                <div class="row g-1 justify-content-between">
+                    <div class="col-5 px-2">
+                        <div class="card" style="border: 1px solid lightgray">
+                            <div class="card-header d-flex align-items-start  justify-content-between">
+                                <div class="d-flex flex-column  justify-content-start">
+                                    <h5 class="card-title">Top 10 Games</h5>
+                                    <small>Total Bets Count: <b>@totalBetsSum</b></small>
+                                </div>
+                                <div id="topGameReport" class="d-flex align-items-center" style="font-size: 10px;">
+                                    <i class="material-icons-two-tone me-2" style="cursor:pointer;">
+                                        event
+                                    </i>
+                                    <span></span>
+                                </div>
+                            </div>
+                            <div class="card-body px-0">
+                                <div class="container">
+                                    <div class="content">
+                                        <table class="table">
+                                            <thead class="table">
+                                                <tr>
+                                                    <th scope="col">Provider</th>
+                                                    <th scope="col">Game</th>
+                                                    <th scope="col">Total Bets</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var game in Model.GamesReport)
+                                                {
+                                                    <tr>
+                                                        <th>@game.Providername</th>
+                                                        <td>@game.GameName</td>
+                                                        <td>@game.TotalBets</td>
+                                                    </tr>
+                                                }
+
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-7 px-2">
+                        <div class="card" style="border: 1px solid lightgray">
+                            <div class="card-header d-flex align-items-start  justify-content-between">
+                                <div class="d-flex flex-column  justify-content-start">
+                                    <h5 class="card-title">Top Profitable Game</h5>
+                                    <small>Total P/L: <b>@strprofitableGames</b></small>
+                                </div>
+                                <div id="profitablegameDateRange" class="d-flex align-items-center" style="font-size: 10px;">
+                                    <i class="material-icons-two-tone me-2" style="cursor:pointer;">
+                                        event
+                                    </i>
+                                    <span></span>
+                                </div>
+                            </div>
+                            <div class="card-body px-0">
+                                <div class="container">
+                                    <div class="content">
+                                        <table class="table">
+                                            <thead class="table">
+                                                <tr>
+                                                    <th scope="col">Provider</th>
+                                                    <th scope="col">Game</th>
+                                                    <th scope="col" class="text-nowrap">Total Bets</th>
+                                                    <th scope="col">PL</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var game in Model.ProfitGamesReport)
+                                                {
+                                                    <tr>
+                                                        <th class="text-nowrap">@game.Providername</th>
+                                                        <td>@game.GameName</td>
+                                                        <td>@game.TotalBets</td>
+                                                        <td class="text-success">@decimal.Parse(game.PL.ToString()).ToString("C", new CultureInfo("en-IN"))</td>
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-5 px-2">
+                        <div class="card" style="border: 1px solid lightgray">
+                            <div class="card-header d-flex align-items-start justify-content-between">
+                                <div class="d-flex flex-column  justify-content-start">
+                                    <h5 class="card-title">
+                                        Top Game Win by Users
+                                    </h5>
+                                    <small>Total Bets Count: <b>@topGamesByUser</b></small>
+                                </div>
+                                <div id="WinbyDateRange" class="d-flex align-items-center" style="font-size: 10px;">
+                                    <i class="material-icons-two-tone me-2" style="cursor:pointer;">
+                                        event
+                                    </i>
+                                    <span></span>
+                                </div>
+                            </div>
+                            <div class="card-body px-0">
+                                <div class="container">
+                                    <div class="content">
+                                        <table class="table">
+                                            <thead class="table">
+                                                <tr>
+                                                    <th scope="col">Provider</th>
+                                                    <th scope="col">Game</th>
+                                                    <th scope="col">Total Bets</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var game in Model.GamesReportWinbyUser)
+                                                {
+                                                    <tr>
+                                                        <th>@game.Providername</th>
+                                                        <td>@game.GameName</td>
+                                                        <td class="text-danger">@game.TotalBets</td>
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-7 px-2">
+                        <div class="card" style="border: 1px solid lightgray">
+                            <div class="card-header d-flex align-items-start justify-content-between">
+                                <div class="d-flex flex-column  justify-content-start">
+                                    <h5 class="card-title">
+                                        Top Games User Wise
+                                    </h5>
+                                    <small>Total P/L: <b>@strtotalPLUserWise</b></small>
+                                </div>                                 
+                                <div id="GetTopDateRange" class="d-flex align-items-center" style="font-size: 10px;">
+                                    <i class="material-icons-two-tone me-2" style="cursor:pointer;">
+                                        event
+                                    </i>
+                                    <span></span>
+                                </div>
+                            </div>
+                            <div class="card-body px-0">
+                                <div class="container">
+                                    <div class="content">
+                                        <table class="table">
+                                            <thead class="table">
+                                                <tr>
+                                                    <th scope="col">Contact No</th>
+                                                    <th scope="col">Casino</th>
+                                                    <th scope="col">Game Name</th>
+                                                    <th scope="col">Total Bets</th>
+                                                    <th scope="col">Win Loss</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var game in Model.GetTopGamesUserwise)
+                                                {
+                                                    <tr>
+                                                        <th>@game.ContactNo</th>
+                                                        <td class="text-nowrap">@game.Casino</td>
+                                                        <td>@game.GameName</td>
+                                                        <td>@game.TotalBets</td>
+                                                        <td class="@(game.TotalWinLoss >= 0 ? "text-success" : "text-danger")">@decimal.Parse(Math.Abs(game.TotalWinLoss).ToString()).ToString("C", new CultureInfo("en-IN"))</td>
+
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-5 px-2">
+                        <div class="card widget widget-stats" style="border: 1px solid lightgray">
+                            <div class="card-body">
+                                <div class="widget-stats-container d-flex">
+                                    <div class="widget-stats-content flex-fill">
+                                        <span class="widget-stats-amount">@Html.Raw(ViewBag.totalpl)</span>
+                                        <div id="chartContainer"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <script type="text/javascript" src="https://cdn.jsdelivr.net/jquery/latest/jquery.min.js"></script>
+            <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
+            <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+            <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+
+            <script>
+                var options = {
+                    series: [@Html.Raw(ViewBag.ProfitValue), @Html.Raw(ViewBag.LossValue), @Html.Raw(ViewBag.totalBets)],
+                    chart: {
+                        width: 380,
+                        type: 'donut',
+                    },
+                    colors: ['#66bb6a', '#df1b1b', '#267ec3'],
+                    labels: ['Profit', 'Loss', 'Total Bets'],
+                    plotOptions: {
+                        pie: {
+                            startAngle: -90,
+                            endAngle: 270
+                        }
+                    },
+                    dataLabels: {
+                        enabled: false
+                    },
+                    fill: {
+                        type: '',
+                    },
+                    legend: {
+                        formatter: function (val, opts) {
+                            var seriesValue = opts.w.globals.series[opts.seriesIndex];
+                            var formattedValue = seriesValue;
+                            if (opts.seriesIndex === 0 || opts.seriesIndex === 1) {
+                                formattedValue = formatINR(seriesValue); // Format value as INR for Profit and Loss
+                            }
+                            return val + " - " + formattedValue;
+                        }
+                    },
+                    responsive: [{
+                        breakpoint: 480,
+                        options: {
+                            chart: {
+                                width: 200
+                            },
+                            legend: {
+                                position: 'bottom'
+                            }
+                        }
+                    }]
+                };
+
+                var chart = new ApexCharts(document.querySelector("#chartContainer"), options);
+                chart.render();
+
+                (function ($) {
+                    function initializeDateRangePicker(target, url, callback) {
+                        var start = moment().subtract(7, 'days');
+                        var end = moment();
+
+                        function cb(start, end) {
+                            $(target + ' span').html(start.format('MMMM D, YYYY') + ' - ' + end.format('MMMM D, YYYY'));
+                        }
+
+                        $(target).daterangepicker({
+                            startDate: start,
+                            endDate: end,
+                            ranges: {
+                                'Today': [moment(), moment()],
+                                'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+                                'Last 7 Days': [moment().subtract(6, 'days'), moment()],
+                                'Last 30 Days': [moment().subtract(29, 'days'), moment()],
+                                'This Month': [moment().startOf('month'), moment().endOf('month')],
+                                'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
+                            }
+                        }, cb);
+
+                        cb(start, end);
+
+                        $(target).on('apply.daterangepicker', function (ev, picker) {
+                            var startDate = picker.startDate.format('YYYY-MM-DD');
+                            var endDate = picker.endDate.format('YYYY-MM-DD');
+                            var redirectUrl = url + '?From=' + startDate + '&To=' + endDate;
+                            window.location.href = redirectUrl;
+
+                            if (typeof callback === 'function') {
+                                callback(startDate, endDate);
+                            }
+                        });
+                    }
+
+                    $(function () {
+                        initializeDateRangePicker('#profitablegameDateRange', '/dashboard/ProfitableGamesReport');
+                        initializeDateRangePicker('#topGameReport', '/dashboard/TopGameReport');
+                        initializeDateRangePicker('#WinbyDateRange', '/dashboard/TopGameByUserReport');
+                        initializeDateRangePicker('#GetTopDateRange', '/dashboard/GetTopGames');
+                    });
+                })(jQuery);
+
+                function formatINR(value) {
+                    return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(value);
+                }
+            </script>
+        }
+    </div>
+
+

@@ -1,0 +1,119 @@
+﻿@using System.Globalization
+@model List<ERP.Models.ProfitGamesReport>
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col">
+            <div class="page-description">
+                <h1>Profitable Game Report</h1>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col">
+            <div class="card">
+                <div class="card-body">
+                    <div class="alert alert-success alert-style-light" id="updatemsg" style="display:none;" role="alert">
+                    </div>
+
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-body">
+                                @using (Html.BeginForm("HandleSearchExport", "dashboard", FormMethod.Post, new { @class = "row g-3", onsubmit = "return validateForm();" }))
+                                {
+                                    <div class="col-md-3">
+                                        <input type="text" id="From" name="From" placeholder="Date From" class="form-control flatpickr1" />
+                                        <div id="errorDateFrom" class="text-danger"></div>
+                                    </div>
+
+                                    <div class="col-md-3">
+                                        <input type="text" id="To" name="To" placeholder="Date To" class="form-control flatpickr1" />
+                                        <div id="errorDateTo" class="text-danger"></div>
+                                    </div>
+
+                                    <div class="col-md-3">
+                                        <button type="submit" name="action" value="Search" class="btn btn-primary">Search</button>
+                                        <button type="submit" name="action" value="Export" class="btn btn-success">Export</button>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (Model != null)
+                    {
+                        <table id="compaignreport" class="cell-border display nowrap" style="width:100%">
+
+                            <thead class="table">
+                                <tr>
+                                    <th scope="col">Provider</th>
+                                    <th scope="col">Game</th>
+                                    <th scope="col">Total Bets</th>
+                                    <th scope="col">PL</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var game in Model)
+                                {
+                                    <tr>
+                                        <th>@game.Providername</th>
+                                        <td>@game.GameName</td>
+                                        <td>@game.TotalBets</td>
+                                        <td class="text-success">@decimal.Parse(game.PL.ToString()).ToString("C", new CultureInfo("en-IN"))</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+
+                        @section scripts {
+                        <script src="~/assets/plugins/datatables/datatables.min.js"></script>
+                        <script src="~/assets/js/pages/datatables.js"></script>
+                        <script>
+                            $(document).ready(function () {
+                                var table = $('#compaignreport').DataTable({ order: [] });
+                                $('#container').css('display', 'block');
+                                table.columns.adjust().draw();
+                            });
+
+                            // Function to parse query parameters from URL
+                            function getQueryParameter(name) {
+                                const urlParams = new URLSearchParams(window.location.search);
+                                return urlParams.get(name);
+                            }
+
+                            // Function to set date input values from query parameters
+                            function setDateInputsFromQueryParams() {
+                                const fromDateParam = getQueryParameter('From').replace('00:00:00', '');
+                                const toDateParam = getQueryParameter('To').replace('00:00:00', ''); 
+
+                                // Set the values of date inputs if query parameters exist
+                                if (fromDateParam) {
+                                    $('#From').val(fromDateParam);
+                                }
+                                if (toDateParam) {
+                                    $('#To').val(toDateParam);
+                                }
+                            }
+
+                            $(document).ready(function () {
+                                // Call the function to set date inputs from query parameters when the document is ready
+                                setDateInputsFromQueryParams();
+                            });
+
+                        </script>
+                        }
+
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<link href="~/assets/plugins/datatables/datatables.min.css" rel="stylesheet">
+<link href="~/assets/plugins/flatpickr/flatpickr.min.css" rel="stylesheet">
+
